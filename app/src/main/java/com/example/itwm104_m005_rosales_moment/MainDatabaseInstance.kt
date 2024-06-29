@@ -12,6 +12,7 @@ class MainDatabaseInstance : Application() {
     super.onCreate()
     allMomentsDB = Room.databaseBuilder(
         applicationContext, AllMomentsDatabase::class.java, AllMomentsDatabase.NAME)
+        .fallbackToDestructiveMigration()
         .build()
   }
 }

@@ -136,41 +136,15 @@ fun Splash(navigateToMainScreen: () -> Unit) {
               fontFamily = poppins,
               fontSize = 22.sp)
 
-          allMoments.forEach { moment ->
-            // Display each moment here
-            // Display the title of each moment
-              Row {
-                  Text(
-                      text = moment.title,
-                      color = Color.White,
-                      fontFamily = poppins,
-                      fontSize = 22.sp
-                  )
-                  // Display the image of each moment
-                  val painter = rememberImagePainter(data = moment.uri)
-                  Image(
-                      painter = painter,
-                      contentDescription = "Moment Image",
-                      contentScale = ContentScale.Crop,
-                      modifier = Modifier
-                          .clip(RoundedCornerShape(10.dp))
-                          .size(200.dp)
-                  )
-              }
-          }
         }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = 80.dp),
+        modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom) {
           // Continue button
           Button(
-              modifier = Modifier
-                  .width(200.dp)
-                  .height(55.dp),
+              modifier = Modifier.width(200.dp).height(55.dp),
               onClick = { navigateToMainScreen() },
               colors =
                   ButtonDefaults.buttonColors(
@@ -200,10 +174,7 @@ fun FeedPreview() {
       verticalArrangement = Arrangement.Center) {
 
         // Camera preview
-        Surface(modifier = Modifier
-            .width(400.dp)
-            .height(400.dp)
-            .clip(RoundedCornerShape(20.dp))) {
+        Surface(modifier = Modifier.width(400.dp).height(400.dp).clip(RoundedCornerShape(20.dp))) {
           CameraPreview(controller = controller, modifier = Modifier.fillMaxSize())
         }
 
@@ -218,9 +189,7 @@ fun FeedPreview() {
                       CameraSelector.DEFAULT_BACK_CAMERA
                     }
               },
-              modifier = Modifier
-                  .width(100.dp)
-                  .height(100.dp)) {
+              modifier = Modifier.width(100.dp).height(100.dp)) {
                 Image(
                     painter = painterResource(id = R.drawable.cameraswitch),
                     contentDescription = "Switch camera",
@@ -235,9 +204,7 @@ fun FeedPreview() {
                 }
                 showDialog.value = true
               },
-              modifier = Modifier
-                  .width(95.dp)
-                  .height(95.dp)) {
+              modifier = Modifier.width(95.dp).height(95.dp)) {
                 Image(
                     painter = painterResource(id = R.drawable.camera_shutter),
                     contentDescription = "Switch camera",
@@ -258,9 +225,7 @@ fun FeedPreview() {
           }
 
           // Flash
-          IconButton(onClick = {}, modifier = Modifier
-              .width(100.dp)
-              .height(100.dp)) {
+          IconButton(onClick = {}, modifier = Modifier.width(100.dp).height(100.dp)) {
             Image(
                 painter = painterResource(id = R.drawable.cameraflash),
                 contentDescription = "Switch camera",
@@ -336,25 +301,19 @@ fun MinimalDialog(bitmap: Bitmap, onDismissRequest: () -> Unit, onSave: (String,
             verticalArrangement = Arrangement.Center) {
               SnackbarHost(hostState = snackBarHostState, modifier = Modifier.width(410.dp))
               Card(
-                  modifier = Modifier
-                      .width(410.dp)
-                      .height(600.dp),
+                  modifier = Modifier.width(410.dp).height(600.dp),
                   shape = RoundedCornerShape(16.dp),
                   colors =
                       CardDefaults.cardColors(
                           containerColor = Color(android.graphics.Color.parseColor("#202326")))) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 40.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 40.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Top) {
                           Image(
                               bitmap = bitmap.asImageBitmap(),
                               contentDescription = null,
-                              modifier = Modifier
-                                  .size(280.dp)
-                                  .clip(RoundedCornerShape(16.dp)),
+                              modifier = Modifier.size(280.dp).clip(RoundedCornerShape(16.dp)),
                               contentScale = ContentScale.Crop)
                           Spacer(modifier = Modifier.height(15.dp))
                           // Input for title
@@ -366,6 +325,7 @@ fun MinimalDialog(bitmap: Bitmap, onDismissRequest: () -> Unit, onSave: (String,
                               label = { Text("Title", color = Color.White) },
                               colors =
                                   TextFieldDefaults.outlinedTextFieldColors(
+                                      unfocusedTextColor = Color.White,
                                       focusedTextColor = Color.White,
                                       focusedBorderColor =
                                           Color(android.graphics.Color.parseColor("#1B85F3")),
@@ -384,6 +344,7 @@ fun MinimalDialog(bitmap: Bitmap, onDismissRequest: () -> Unit, onSave: (String,
                               label = { Text("Description", color = Color.White) },
                               colors =
                                   TextFieldDefaults.outlinedTextFieldColors(
+                                      unfocusedTextColor = Color.White,
                                       focusedTextColor = Color.White,
                                       focusedBorderColor =
                                           Color(android.graphics.Color.parseColor("#1B85F3")),
@@ -419,25 +380,19 @@ fun ShowMoment(bitmap: Bitmap, onDismissRequest: () -> Unit) {
       onDismissRequest = { onDismissRequest() },
       properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(
-            modifier = Modifier
-                .width(410.dp)
-                .height(600.dp),
+            modifier = Modifier.width(410.dp).height(600.dp),
             shape = RoundedCornerShape(16.dp),
             colors =
                 CardDefaults.cardColors(
                     containerColor = Color(android.graphics.Color.parseColor("#202326")))) {
               Column(
-                  modifier = Modifier
-                      .fillMaxSize()
-                      .padding(top = 40.dp),
+                  modifier = Modifier.fillMaxSize().padding(top = 40.dp),
                   horizontalAlignment = Alignment.CenterHorizontally,
                   verticalArrangement = Arrangement.Top) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
                         contentDescription = null,
-                        modifier = Modifier
-                            .size(280.dp)
-                            .clip(RoundedCornerShape(16.dp)),
+                        modifier = Modifier.size(280.dp).clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Crop)
                     Spacer(modifier = Modifier.height(15.dp))
                     Text(
@@ -472,9 +427,7 @@ fun MainScreen(context: Context) {
       sheetContent = {
         Surface(color = Color.Transparent) {
           Column(
-              modifier = Modifier
-                  .fillMaxSize()
-                  .padding(bottom = 40.dp),
+              modifier = Modifier.fillMaxSize().padding(bottom = 40.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.Top) {
                 Spacer(modifier = Modifier.height(20.dp))
@@ -484,7 +437,7 @@ fun MainScreen(context: Context) {
                     fontFamily = poppinsBold,
                     fontSize = 25.sp)
                 Spacer(modifier = Modifier.height(20.dp))
-                PhotoSheetPreview(bitmaps = bitmaps)
+                PhotoSheetPreview()
               }
         }
       }) { padding ->

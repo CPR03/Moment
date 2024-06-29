@@ -13,5 +13,8 @@ interface AllMomentsDao {
 
   @Query("Delete FROM allmomentsentity where id = :id") suspend fun deleteAllMoments(id: Int)
 
-  @Query("SELECT * FROM allmomentsentity") fun getAllMoments(): Flow<List<AllMomentsEntity>>
+  @Query("SELECT * FROM allmomentsentity ORDER BY id DESC") fun getAllMoments(): Flow<List<AllMomentsEntity>>
+
+  @Query("SELECT * FROM allmomentsentity WHERE id = :id")
+  suspend fun getMomentById(id: Int): AllMomentsEntity
 }
