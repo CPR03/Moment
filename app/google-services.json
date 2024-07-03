@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "175939134360",
+    "firebase_url": "https://moment-edd44-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "moment-edd44",
+    "storage_bucket": "moment-edd44.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175939134360:android:c978ac29a9828f634d41ed",
+        "android_client_info": {
+          "package_name": "com.example.itwm104_m005_rosales_moment"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0sSKcEUXEg9PlpiHFK38YIhSfoYwxltY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

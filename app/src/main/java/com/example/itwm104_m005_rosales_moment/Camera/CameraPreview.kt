@@ -1,4 +1,4 @@
-package com.example.itwm104_m005_rosales_moment
+package com.example.itwm104_m005_rosales_moment.Camera
 
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView

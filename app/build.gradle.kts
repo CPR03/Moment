@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
     kotlin("kapt") apply true
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -87,6 +88,8 @@ dependencies {
 
     // Room dependencies
     implementation(libs.androidx.room.runtime)
+    implementation(libs.firebase.database)
+    implementation(libs.google.firebase.storage.ktx)
     annotationProcessor(libs.androidx.room.compiler)
     kapt(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
@@ -94,6 +97,8 @@ dependencies {
     // Glide dependencies
     implementation(libs.glide)
     kapt(libs.compiler)
+
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

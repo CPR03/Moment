@@ -1,4 +1,4 @@
-package com.example.itwm104_m005_rosales_moment
+package com.example.itwm104_m005_rosales_moment.Room
 
 import androidx.room.TypeConverter
 import java.util.Date

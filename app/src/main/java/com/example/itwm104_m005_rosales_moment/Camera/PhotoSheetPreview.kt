@@ -1,5 +1,6 @@
-package com.example.itwm104_m005_rosales_moment
+package com.example.itwm104_m005_rosales_moment.Camera
 
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -53,6 +54,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberImagePainter
+import com.example.itwm104_m005_rosales_moment.Model.MainViewModel
+import com.example.itwm104_m005_rosales_moment.Model.MainViewModelFactory
+import com.example.itwm104_m005_rosales_moment.Room.AllMomentsEntity
+import com.example.itwm104_m005_rosales_moment.poppins
+import com.example.itwm104_m005_rosales_moment.poppinsBold
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.TimeZone
@@ -62,19 +68,20 @@ import kotlinx.coroutines.launch
 @Composable
 fun PhotoSheetPreview() {
   val (selectedMoment, setSelectedMoment) = remember { mutableStateOf<AllMomentsEntity?>(null) }
-  val viewModel = viewModel<MainViewModel>()
+    val context = LocalContext.current
+    val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
   val allMoments by viewModel.allMoments.collectAsState(initial = emptyList())
   val scaffoldState =
       rememberBottomSheetScaffoldState(
           bottomSheetState = rememberStandardBottomSheetState(skipHiddenState = false))
 
-  val painter = rememberImagePainter(data = selectedMoment?.uri)
+    val painter = rememberImagePainter(data = selectedMoment?.uri?.let { Uri.parse(it) })
   val scope = rememberCoroutineScope()
 
   val showDialog = remember { mutableStateOf(false) }
   val showConfirmDeleteDialog = remember { mutableStateOf(false) }
 
-  val context = LocalContext.current
+
 
   BottomSheetScaffold(
       sheetContainerColor = Color(android.graphics.Color.parseColor("#16181B")),
@@ -221,7 +228,7 @@ fun PhotoSheetPreview() {
                         currentDescription = selectedMoment.description,
                         onDismissRequest = { showDialog.value = false }) { title, description ->
                           viewModel.onSaveMoment(
-                              selectedMoment.uri, title, description, selectedMoment.id)
+                              Uri.parse(selectedMoment.uri), title, description, selectedMoment.id)
                           scope.launch {
                             val updatedMoment =
                                 selectedMoment.id?.let { viewModel.getMomentById(it) }

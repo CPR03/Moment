@@ -1,4 +1,4 @@
-package com.example.itwm104_m005_rosales_moment
+package com.example.itwm104_m005_rosales_moment.Room
 
 import android.app.Application
 import androidx.room.Room
@@ -11,7 +11,8 @@ class MainDatabaseInstance : Application() {
   override fun onCreate() {
     super.onCreate()
     allMomentsDB = Room.databaseBuilder(
-        applicationContext, AllMomentsDatabase::class.java, AllMomentsDatabase.NAME)
+        applicationContext, AllMomentsDatabase::class.java, AllMomentsDatabase.NAME
+    )
         .fallbackToDestructiveMigration()
         .build()
   }

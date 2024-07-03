@@ -1,5 +1,7 @@
 package com.example.itwm104_m005_rosales_moment
 
+import com.example.itwm104_m005_rosales_moment.Room.AllMomentsEntity
+
 sealed interface MomentEvent {
     object SaveMoment: MomentEvent
     data class SetTitle(val title: String): MomentEvent
