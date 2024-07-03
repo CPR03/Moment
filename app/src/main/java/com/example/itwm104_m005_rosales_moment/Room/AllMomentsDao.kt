@@ -10,11 +10,11 @@ interface AllMomentsDao {
 
   @Upsert suspend fun upsertAllMoments(allMomentsEntity: AllMomentsEntity)
 
-  @Query("Delete FROM allmomentsentity where id = :id") suspend fun deleteAllMoments(id: Int)
+  @Query("Delete FROM allmomentsentity where id = :id") suspend fun deleteAllMoments(id: kotlin.String)
 
   @Query("SELECT * FROM allmomentsentity ORDER BY id DESC")
   fun getAllMoments(): Flow<List<AllMomentsEntity>>
 
   @Query("SELECT * FROM allmomentsentity WHERE id = :id")
-  suspend fun getMomentById(id: Int): AllMomentsEntity
+  suspend fun getMomentById(id: kotlin.String): AllMomentsEntity
 }

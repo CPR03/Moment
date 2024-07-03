@@ -36,6 +36,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,20 +69,29 @@ import kotlinx.coroutines.launch
 @Composable
 fun PhotoSheetPreview() {
   val (selectedMoment, setSelectedMoment) = remember { mutableStateOf<AllMomentsEntity?>(null) }
-    val context = LocalContext.current
-    val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
+  val context = LocalContext.current
+  val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
   val allMoments by viewModel.allMoments.collectAsState(initial = emptyList())
   val scaffoldState =
       rememberBottomSheetScaffoldState(
           bottomSheetState = rememberStandardBottomSheetState(skipHiddenState = false))
 
-    val painter = rememberImagePainter(data = selectedMoment?.uri?.let { Uri.parse(it) })
+  val painter = rememberImagePainter(data = selectedMoment?.uri?.let { Uri.parse(it) })
   val scope = rememberCoroutineScope()
 
   val showDialog = remember { mutableStateOf(false) }
   val showConfirmDeleteDialog = remember { mutableStateOf(false) }
 
 
+    // Update displayed moment after updating
+  LaunchedEffect(showDialog.value) {
+    if (!showDialog.value && selectedMoment != null) {
+      val updatedMoment = selectedMoment.id?.let { viewModel.getMomentById(it) }
+      setSelectedMoment(updatedMoment)
+    }
+  }
+
+    val moments by viewModel.momentsData.collectAsState()
 
   BottomSheetScaffold(
       sheetContainerColor = Color(android.graphics.Color.parseColor("#16181B")),
@@ -227,13 +237,10 @@ fun PhotoSheetPreview() {
                         currentTitle = selectedMoment.title,
                         currentDescription = selectedMoment.description,
                         onDismissRequest = { showDialog.value = false }) { title, description ->
+
+                        // Update the moment
                           viewModel.onSaveMoment(
                               Uri.parse(selectedMoment.uri), title, description, selectedMoment.id)
-                          scope.launch {
-                            val updatedMoment =
-                                selectedMoment.id?.let { viewModel.getMomentById(it) }
-                            setSelectedMoment(updatedMoment)
-                          }
                         }
                   }
                 }
@@ -254,7 +261,7 @@ fun PhotoSheetPreview() {
                     verticalItemSpacing = 16.dp,
                     contentPadding = PaddingValues(16.dp),
                 ) {
-                  items(allMoments) { moment ->
+                  items(moments) { moment ->
                     val painter = rememberImagePainter(data = moment.uri)
                     Image(
                         painter = painter,

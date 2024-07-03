@@ -1,5 +1,6 @@
 package com.example.itwm104_m005_rosales_moment.Room
 
+import androidx.annotation.NonNull
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.Date
@@ -10,6 +11,6 @@ data class AllMomentsEntity(
     val title: String = "",
     val description: String = "",
     val timestamp: Date = Date(),
-    @PrimaryKey(autoGenerate = true)
-    val id: Int? = 0,
+    @PrimaryKey @NonNull
+    val id: String = "",
 )
