@@ -11,6 +11,7 @@ data class AllMomentsEntity(
     val title: String = "",
     val description: String = "",
     val timestamp: Date = Date(),
+    val needsSync: Boolean = false,
     @PrimaryKey @NonNull
     val id: String = "",
 )

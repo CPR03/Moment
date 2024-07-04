@@ -72,6 +72,9 @@ fun PhotoSheetPreview() {
   val context = LocalContext.current
   val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
   val allMoments by viewModel.allMoments.collectAsState(initial = emptyList())
+  val moments by viewModel.momentsData.collectAsState()
+  val firebaseMoments by viewModel.firebaseMoments.collectAsState(initial = emptyList())
+
   val scaffoldState =
       rememberBottomSheetScaffoldState(
           bottomSheetState = rememberStandardBottomSheetState(skipHiddenState = false))
@@ -82,16 +85,14 @@ fun PhotoSheetPreview() {
   val showDialog = remember { mutableStateOf(false) }
   val showConfirmDeleteDialog = remember { mutableStateOf(false) }
 
-
-    // Update displayed moment after updating
-  LaunchedEffect(showDialog.value) {
-    if (!showDialog.value && selectedMoment != null) {
-      val updatedMoment = selectedMoment.id?.let { viewModel.getMomentById(it) }
+  // Update displayed moment after updating
+  // Refresh selectedMoment when momentsData or networkStatus changes
+  LaunchedEffect(moments) {
+    selectedMoment?.id?.let { momentId ->
+      val updatedMoment = moments.find { it.id == momentId }
       setSelectedMoment(updatedMoment)
     }
   }
-
-    val moments by viewModel.momentsData.collectAsState()
 
   BottomSheetScaffold(
       sheetContainerColor = Color(android.graphics.Color.parseColor("#16181B")),
@@ -129,6 +130,13 @@ fun PhotoSheetPreview() {
                   val formattedDate = format.format(date)
                   Text(
                       text = "Date: $formattedDate",
+                      color = Color.White,
+                      fontFamily = poppins,
+                      fontSize = 14.sp)
+                  Spacer(modifier = Modifier.height(20.dp))
+
+                  Text(
+                      text = "URI: ${selectedMoment.uri}",
                       color = Color.White,
                       fontFamily = poppins,
                       fontSize = 14.sp)
@@ -238,7 +246,7 @@ fun PhotoSheetPreview() {
                         currentDescription = selectedMoment.description,
                         onDismissRequest = { showDialog.value = false }) { title, description ->
 
-                        // Update the moment
+                          // Update the moment
                           viewModel.onSaveMoment(
                               Uri.parse(selectedMoment.uri), title, description, selectedMoment.id)
                         }
@@ -250,7 +258,7 @@ fun PhotoSheetPreview() {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = Color(android.graphics.Color.parseColor("#16181B"))) {
-              if (allMoments.isEmpty()) {
+              if (moments.isEmpty()) {
                 Box(modifier = Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
                   Text(text = "No photos taken yet", color = Color.White, fontFamily = poppins)
                 }

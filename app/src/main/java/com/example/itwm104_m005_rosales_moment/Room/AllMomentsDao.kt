@@ -17,4 +17,7 @@ interface AllMomentsDao {
 
   @Query("SELECT * FROM allmomentsentity WHERE id = :id")
   suspend fun getMomentById(id: kotlin.String): AllMomentsEntity
+
+  @Query("SELECT * FROM allmomentsentity WHERE needsSync = :needsSync")
+  suspend fun getMomentNeedsSync(needsSync: Boolean): List<AllMomentsEntity>
 }
