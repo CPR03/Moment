@@ -199,17 +199,20 @@ class MainViewModel(private val context: Context) : ViewModel() {
               storageRef
                   .delete()
                   .addOnSuccessListener {
-                    // Image successfully deleted from Firebase Storage
+                    Log.e("onDeleteMoment", "Image deleted successfully")
+                      // Update the UI after deletion (fixes the displayed deleted moment)
+                      momentsData.value = momentsData.value.filterNot { it.id == id }
                   }
                   .addOnFailureListener {
                     // Handle any errors during the deletion process
+                      Log.e("onDeleteMoment", "Failed to delete image from Firebase Storage")
                   }
             }
           }
           .addOnFailureListener {
-            // Handle any errors in retrieving the data
+            Log.e("onDeleteMoment", "Failed to delete moment: ${it.message}")
           }
-
+      fetchMomentsFromFirebase()
       fetchMoments(isOnline(context))
     }
   }
@@ -258,23 +261,24 @@ class MainViewModel(private val context: Context) : ViewModel() {
   private val _firebaseMoments = MutableStateFlow<List<AllMomentsEntity>>(emptyList())
   val firebaseMoments = _firebaseMoments.asStateFlow()
 
-    private fun fetchMomentsFromFirebase() {
-        ref.addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val moments = snapshot.children.mapNotNull { it.getValue(AllMomentsEntity::class.java) }
-                if (moments.isNotEmpty()) {
-                    _firebaseMoments.value = moments
-                    momentsData.value = moments
-                } else {
-                    Log.e("fetchMomentsFromFirebase", "No moments found in Firebase.")
-                }
+  private fun fetchMomentsFromFirebase() {
+    ref.addValueEventListener(
+        object : ValueEventListener {
+          override fun onDataChange(snapshot: DataSnapshot) {
+            val moments = snapshot.children.mapNotNull { it.getValue(AllMomentsEntity::class.java) }
+            if (moments.isNotEmpty()) {
+              _firebaseMoments.value = moments
+              momentsData.value = moments
+            } else {
+              Log.e("fetchMomentsFromFirebase", "No moments found in Firebase.")
             }
+          }
 
-            override fun onCancelled(error: DatabaseError) {
-                Log.e("fetchMomentsFromFirebase", "Failed to fetch moments: ${error.message}")
-            }
+          override fun onCancelled(error: DatabaseError) {
+            Log.e("fetchMomentsFromFirebase", "Failed to fetch moments: ${error.message}")
+          }
         })
-    }
+  }
 
   // function is used to check if the device is connected to the internet (not real-time)
   @SuppressLint("ServiceCast")
@@ -338,7 +342,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
 
   init {
     // Check network status and fetch moments accordingly
-      fetchMomentsFromFirebase()
+    fetchMomentsFromFirebase() // Updates the UI in online mode
     if (isOnline(context)) {
       fetchMomentsFromFirebase()
     } else {

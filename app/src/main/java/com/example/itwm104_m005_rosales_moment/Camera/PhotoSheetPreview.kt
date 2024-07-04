@@ -135,12 +135,12 @@ fun PhotoSheetPreview() {
                       fontSize = 14.sp)
                   Spacer(modifier = Modifier.height(20.dp))
 
-                  Text(
-                      text = "URI: ${selectedMoment.uri}",
-                      color = Color.White,
-                      fontFamily = poppins,
-                      fontSize = 14.sp)
-                  Spacer(modifier = Modifier.height(20.dp))
+//                  Text(
+//                      text = "URI: ${selectedMoment.uri}",
+//                      color = Color.White,
+//                      fontFamily = poppins,
+//                      fontSize = 14.sp)
+//                  Spacer(modifier = Modifier.height(20.dp))
 
                   // Image Description
                   Text(
@@ -199,7 +199,7 @@ fun PhotoSheetPreview() {
                       onDismissRequest = { showConfirmDeleteDialog.value = false },
                       title = { Text("Confirmation") },
                       text = {
-                        Text("Are you sure you want to delete this image and its details?")
+                        Text("Are you sure you want to delete this moment?")
                       },
                       confirmButton = {
                         Button(

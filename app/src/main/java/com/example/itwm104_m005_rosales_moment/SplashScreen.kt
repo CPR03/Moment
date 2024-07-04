@@ -49,16 +49,16 @@ fun Splash(navigateToMainScreen: () -> Unit) {
         verticalArrangement = Arrangement.Center) {
 
           // Display the image, title, and description of the moment
-          moments.forEach { moment ->
-            val painter = rememberImagePainter(data = moment.uri)
-            Image(
-                painter = painter,
-                contentDescription = "Moment Image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).size(200.dp))
-            Text(text = moment.title, color = Color.White, fontSize = 30.sp)
-            Text(text = moment.description, color = Color.White, fontSize = 22.sp)
-          }
+//          moments.forEach { moment ->
+//            val painter = rememberImagePainter(data = moment.uri)
+//            Image(
+//                painter = painter,
+//                contentDescription = "Moment Image",
+//                contentScale = ContentScale.Crop,
+//                modifier = Modifier.clip(RoundedCornerShape(10.dp)).size(200.dp))
+//            Text(text = moment.title, color = Color.White, fontSize = 30.sp)
+//            Text(text = moment.description, color = Color.White, fontSize = 22.sp)
+//          }
 
           Text(text = "Moment", color = Color.White, fontFamily = poppinsBold, fontSize = 50.sp)
           Text(
