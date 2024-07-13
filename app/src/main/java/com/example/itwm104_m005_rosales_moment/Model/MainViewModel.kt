@@ -11,6 +11,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.itwm104_m005_rosales_moment.Model.AuthModel.userEmail
+import com.example.itwm104_m005_rosales_moment.Model.AuthModel.userId
 import com.example.itwm104_m005_rosales_moment.Room.AllMomentsEntity
 import com.example.itwm104_m005_rosales_moment.Room.MainDatabaseInstance
 import com.google.firebase.database.DataSnapshot
@@ -36,7 +38,11 @@ class MainViewModel(private val context: Context) : ViewModel() {
   val bitmaps = _bitmaps.asStateFlow()
 
   val allMomentsDao = MainDatabaseInstance.allMomentsDB.getAllMomentsDao()
-  val allMoments = allMomentsDao.getAllMoments()
+
+  val userIdString = userId.value
+  val userEmailString = AuthModel.userEmail.value
+
+  val allMoments = userIdString?.let { allMomentsDao.getAllMoments(it) }
 
   private val database = FirebaseDatabase.getInstance()
   private val ref = database.getReference("moments")
@@ -47,62 +53,79 @@ class MainViewModel(private val context: Context) : ViewModel() {
   private val connectivityManager =
       context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
+  // Add the captured moment to the list of bitmaps
   fun onCaptureMoment(bitmap: Bitmap) {
     _bitmaps.value += bitmap
   }
 
+  // function is used to save or update the moment data to the database
   fun onSaveMoment(localUri: Uri, title: String, description: String, id: String? = null) {
     viewModelScope.launch {
       val momentId = id ?: UUID.randomUUID().toString()
       val existingMoment = id?.let { allMomentsDao.getMomentById(it) }
 
       val sanitizedTitle = title.replace(Regex("[^a-zA-Z0-9\\-_]"), "_")
-      val storageRef = FirebaseStorage.getInstance().reference.child("images/$sanitizedTitle")
+      val storageRef =
+          FirebaseStorage.getInstance().reference.child("images/$userEmailString/$sanitizedTitle")
 
       val uriToUseForFirebase =
           existingMoment?.uri?.takeIf { it.isNotEmpty() } ?: localUri.toString()
 
-      val moment =
-          AllMomentsEntity(
-              uri = uriToUseForFirebase,
-              title = sanitizedTitle,
-              description = description,
-              timestamp = Date(),
-              needsSync = !isOnline(context),
-              id = momentId)
+      val currentUserId = userId.value // Access the current value of userId StateFlow
+      if (userIdString != null) { // Ensure the userId is not null
+        val moment =
+            AllMomentsEntity(
+                userId = userIdString,
+                uri = uriToUseForFirebase,
+                title = sanitizedTitle,
+                description = description,
+                timestamp = Date(),
+                needsSync = !isOnline(context),
+                id = momentId)
 
-      allMomentsDao.upsertAllMoments(moment)
+        allMomentsDao.upsertAllMoments(moment)
 
-      if (isOnline(context)) {
-        storageRef
-            .putFile(Uri.parse(uriToUseForFirebase))
-            .continueWithTask { task ->
-              if (!task.isSuccessful) task.exception?.let { throw it }
-              storageRef.downloadUrl
-            }
-            .addOnCompleteListener { task ->
-              if (task.isSuccessful) {
-                val downloadUri = task.result.toString()
-                val firebaseMoment = moment.copy(uri = downloadUri, needsSync = false)
-                FirebaseDatabase.getInstance()
-                    .getReference("moments")
-                    .child(momentId)
-                    .setValue(firebaseMoment)
-              } else {
-                Log.e("onSaveMoment", "Failed to get download URL")
+        if (isOnline(context)) {
+          storageRef
+              .putFile(Uri.parse(uriToUseForFirebase))
+              .continueWithTask { task ->
+                if (!task.isSuccessful) task.exception?.let { throw it }
+                storageRef.downloadUrl
               }
-            }
+              .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                  val downloadUri = task.result.toString()
+                  val firebaseMoment = moment.copy(uri = downloadUri, needsSync = false)
+                  FirebaseDatabase.getInstance()
+                      .getReference(
+                          "users/$userIdString/moments") // Correctly use the currentUserId
+                      .child(momentId)
+                      .setValue(firebaseMoment)
+                } else {
+                  Log.e("onSaveMoment", "Failed to get download URL")
+                }
+              }
+        }
+      } else {
+        Log.e("onSaveMoment", "User ID is null")
       }
     }
   }
 
+  // function is used to synchronize the moment data from ROOM with Firebase
   fun synchronizeWithFirebase(): Deferred<Boolean> =
       viewModelScope.async {
         var syncSuccessful = true
-        val momentsToSync = allMomentsDao.getMomentNeedsSync(true)
+        val currentUserId = userId.value
+        val momentsToSync = userIdString?.let { allMomentsDao.getMomentNeedsSync(true, it) }
 
-        momentsToSync.forEach { moment ->
-          val storageRef = FirebaseStorage.getInstance().reference.child("images/${moment.title}")
+        // Synchronize each moment with Firebase that needs synchronization
+        // Or upload the image to Firebase Storage if it doesn't exist
+        momentsToSync?.forEach { moment ->
+          val storageRef =
+              FirebaseStorage.getInstance()
+                  .reference
+                  .child("images/$userEmailString/${moment.title}")
           val uriToUseForFirebase = Uri.parse(moment.uri)
 
           storageRef
@@ -126,7 +149,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
                           "needsSync" to false)
 
                   FirebaseDatabase.getInstance()
-                      .getReference("moments")
+                      .getReference("users/$userIdString/moments")
                       .child(moment.id)
                       .addListenerForSingleValueEvent(
                           object : ValueEventListener {
@@ -176,7 +199,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
           if (existingMoment?.uri?.isNotEmpty() == true) Uri.parse(existingMoment.uri) else localUri
 
       // Retrieve the image URI from Firebase Realtime Database
-      val databaseRef = FirebaseDatabase.getInstance().getReference("moments")
+      val databaseRef = FirebaseDatabase.getInstance().getReference("users/$userIdString/moments")
       databaseRef
           .child(id)
           .get()
@@ -200,12 +223,12 @@ class MainViewModel(private val context: Context) : ViewModel() {
                   .delete()
                   .addOnSuccessListener {
                     Log.e("onDeleteMoment", "Image deleted successfully")
-                      // Update the UI after deletion (fixes the displayed deleted moment)
-                      momentsData.value = momentsData.value.filterNot { it.id == id }
+                    // Update the UI after deletion (fixes the displayed deleted moment)
+                    momentsData.value = momentsData.value.filterNot { it.id == id }
                   }
                   .addOnFailureListener {
                     // Handle any errors during the deletion process
-                      Log.e("onDeleteMoment", "Failed to delete image from Firebase Storage")
+                    Log.e("onDeleteMoment", "Failed to delete image from Firebase Storage")
                   }
             }
           }
@@ -217,11 +240,38 @@ class MainViewModel(private val context: Context) : ViewModel() {
     }
   }
 
+  fun synchronizeDeletionsWithFirebase(): Deferred<Boolean> =
+      viewModelScope.async {
+        var deletionSuccessful = true
+        val momentsMarkedForDeletion = allMomentsDao.getMomentMarkedForDeletion(true)
+
+        momentsMarkedForDeletion.forEach { moment ->
+          try {
+            val storageRef = FirebaseStorage.getInstance().getReferenceFromUrl(moment.uri)
+            storageRef.delete().await()
+
+            val databaseRef =
+                FirebaseDatabase.getInstance()
+                    .getReference("users/$userIdString/moments")
+                    .child(moment.id)
+            databaseRef.removeValue().await()
+
+            allMomentsDao.deleteAllMoments(moment.id)
+          } catch (e: Exception) {
+            Log.e("synchronizeDeletionsWithFirebase", "Error deleting moment: ${moment.id}", e)
+            deletionSuccessful = false
+          }
+        }
+
+        deletionSuccessful
+      }
+
   // function is used to retrieved updated moment data from the ROOM database
   suspend fun getROOMMomentById(id: String): AllMomentsEntity {
     return allMomentsDao.getMomentById(id)
   }
 
+  // function is used to retrieve moment data from Firebase or ROOM
   suspend fun getMomentById(id: String): AllMomentsEntity? =
       withContext(Dispatchers.IO) {
         if (isOnline(context)) {
@@ -261,17 +311,17 @@ class MainViewModel(private val context: Context) : ViewModel() {
   private val _firebaseMoments = MutableStateFlow<List<AllMomentsEntity>>(emptyList())
   val firebaseMoments = _firebaseMoments.asStateFlow()
 
+  // function is used to fetch moment data from Firebase
   private fun fetchMomentsFromFirebase() {
-    ref.addValueEventListener(
+    val currentUserId = userId.value ?: return // Get current user's ID
+    val userMomentsRef = FirebaseDatabase.getInstance().getReference("users/$userIdString/moments")
+
+    userMomentsRef.addValueEventListener(
         object : ValueEventListener {
           override fun onDataChange(snapshot: DataSnapshot) {
             val moments = snapshot.children.mapNotNull { it.getValue(AllMomentsEntity::class.java) }
-            if (moments.isNotEmpty()) {
-              _firebaseMoments.value = moments
-              momentsData.value = moments
-            } else {
-              Log.e("fetchMomentsFromFirebase", "No moments found in Firebase.")
-            }
+            _firebaseMoments.value = moments
+            momentsData.value = moments
           }
 
           override fun onCancelled(error: DatabaseError) {
@@ -294,9 +344,13 @@ class MainViewModel(private val context: Context) : ViewModel() {
     }
   }
 
+  // function is used to fetch moment data from ROOM
   private fun fetchMomentsFromRoom() {
+    val currentUserId = userId.value ?: return // Get current user's ID
     viewModelScope.launch {
-      allMomentsDao.getAllMoments().collect { moments -> momentsData.value = moments }
+      if (userIdString != null) {
+        allMomentsDao.getAllMoments(userIdString).collect { moments -> momentsData.value = moments }
+      }
     }
   }
 
@@ -304,8 +358,10 @@ class MainViewModel(private val context: Context) : ViewModel() {
   fun fetchMoments(isOnline: Boolean) {
     viewModelScope.launch {
       if (isOnline) {
+        // Wait for both synchronization functions to complete
         val syncSuccessful = synchronizeWithFirebase().await()
-        if (syncSuccessful) {
+        val deletionSyncSuccessful = synchronizeDeletionsWithFirebase().await()
+        if (syncSuccessful && deletionSyncSuccessful) {
           fetchMomentsFromFirebase()
         } else {
           // Handle synchronization failure if needed
@@ -325,10 +381,12 @@ class MainViewModel(private val context: Context) : ViewModel() {
           // Launch a coroutine to ensure synchronization completes before fetching moments
           viewModelScope.launch {
             val syncSuccessful = synchronizeWithFirebase().await()
-            if (syncSuccessful) {
+            val deletionSyncSuccessful = synchronizeDeletionsWithFirebase().await()
+            if (syncSuccessful && deletionSyncSuccessful) {
               fetchMoments(true)
             } else {
-              // Optionally handle synchronization failure
+              // handle synchronization failure
+              Log.e("NetworkCallback", "Synchronization with Firebase failed.")
             }
           }
         }
@@ -340,6 +398,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
         }
       }
 
+  // function is used to initialize the ViewModel
   init {
     // Check network status and fetch moments accordingly
     fetchMomentsFromFirebase() // Updates the UI in online mode
@@ -347,7 +406,11 @@ class MainViewModel(private val context: Context) : ViewModel() {
       fetchMomentsFromFirebase()
     } else {
       viewModelScope.launch {
-        allMomentsDao.getAllMoments().collect { moments -> momentsData.value = moments }
+        if (userIdString != null) {
+          allMomentsDao.getAllMoments(userIdString).collect { moments ->
+            momentsData.value = moments
+          }
+        }
       }
     }
 

@@ -28,6 +28,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -39,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -49,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -63,6 +67,7 @@ import com.example.itwm104_m005_rosales_moment.poppinsBold
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.TimeZone
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,9 +76,9 @@ fun PhotoSheetPreview() {
   val (selectedMoment, setSelectedMoment) = remember { mutableStateOf<AllMomentsEntity?>(null) }
   val context = LocalContext.current
   val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
-  val allMoments by viewModel.allMoments.collectAsState(initial = emptyList())
-  val moments by viewModel.momentsData.collectAsState()
+  // val allMoments by viewModel.allMoments.collectAsState(initial = emptyList())
   val firebaseMoments by viewModel.firebaseMoments.collectAsState(initial = emptyList())
+  val moments by viewModel.momentsData.collectAsState()
 
   val scaffoldState =
       rememberBottomSheetScaffoldState(
@@ -85,7 +90,6 @@ fun PhotoSheetPreview() {
   val showDialog = remember { mutableStateOf(false) }
   val showConfirmDeleteDialog = remember { mutableStateOf(false) }
 
-  // Update displayed moment after updating
   // Refresh selectedMoment when momentsData or networkStatus changes
   LaunchedEffect(moments) {
     selectedMoment?.id?.let { momentId ->
@@ -105,6 +109,8 @@ fun PhotoSheetPreview() {
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.Top) {
                 Spacer(modifier = Modifier.height(20.dp))
+
+                // Image
                 Image(
                     painter = painter,
                     contentDescription = "Moment Image",
@@ -135,12 +141,14 @@ fun PhotoSheetPreview() {
                       fontSize = 14.sp)
                   Spacer(modifier = Modifier.height(20.dp))
 
-//                  Text(
-//                      text = "URI: ${selectedMoment.uri}",
-//                      color = Color.White,
-//                      fontFamily = poppins,
-//                      fontSize = 14.sp)
-//                  Spacer(modifier = Modifier.height(20.dp))
+                  // Image URI
+                  Text(
+                      text = "URI: ${selectedMoment.uri}",
+                      color = Color.White,
+                      fontFamily = poppins,
+                      fontSize = 14.sp,
+                      textAlign = TextAlign.Center)
+                  Spacer(modifier = Modifier.height(20.dp))
 
                   // Image Description
                   Text(
@@ -175,6 +183,7 @@ fun PhotoSheetPreview() {
                             Text(text = "Delete")
                           }
                       Spacer(modifier = Modifier.width(20.dp))
+
                       // Update button
                       Button(
                           modifier = Modifier.width(120.dp),
@@ -198,9 +207,7 @@ fun PhotoSheetPreview() {
                       containerColor = Color(android.graphics.Color.parseColor("#202326")),
                       onDismissRequest = { showConfirmDeleteDialog.value = false },
                       title = { Text("Confirmation") },
-                      text = {
-                        Text("Are you sure you want to delete this moment?")
-                      },
+                      text = { Text("Are you sure you want to delete this moment?") },
                       confirmButton = {
                         Button(
                             onClick = {
@@ -263,30 +270,64 @@ fun PhotoSheetPreview() {
                   Text(text = "No photos taken yet", color = Color.White, fontFamily = poppins)
                 }
               } else {
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalItemSpacing = 16.dp,
-                    contentPadding = PaddingValues(16.dp),
-                ) {
-                  items(moments) { moment ->
-                    val painter = rememberImagePainter(data = moment.uri)
-                    Image(
-                        painter = painter,
-                        contentDescription = "Moment Image",
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier.clip(RoundedCornerShape(10.dp)).size(200.dp).clickable {
-                              setSelectedMoment(moment)
-                              scope.launch { scaffoldState.bottomSheetState.expand() }
-                            })
-                  }
-                }
+
+                // Moments
+                val sliderPosition = remember { mutableFloatStateOf(moments.size.toFloat()) }
+                val displayedMoments = moments.take(sliderPosition.value.roundToInt())
+
+                // Slider for selecting moments
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top) {
+                      Surface(
+                          shape = RoundedCornerShape(40.dp),
+                          color = Color(android.graphics.Color.parseColor("#202326")),
+                          modifier =
+                              Modifier
+                                  .padding(16.dp)
+                                  .width(310.dp)
+                                  .height(50.dp)) {
+                            Slider(
+                                value = sliderPosition.value,
+                                onValueChange = { newValue -> sliderPosition.value = newValue },
+                                valueRange = 0f..moments.size.toFloat(),
+                                steps = 1,
+                                modifier = Modifier.padding(23.dp),
+                                colors =
+                                    SliderDefaults.colors(
+                                        thumbColor = Color.White,
+                                        activeTrackColor =
+                                            Color(android.graphics.Color.parseColor("#1B85F3")),
+                                        inactiveTrackColor = Color.White))
+                          }
+
+                      LazyVerticalStaggeredGrid(
+                          columns = StaggeredGridCells.Fixed(2),
+                          horizontalArrangement = Arrangement.spacedBy(16.dp),
+                          verticalItemSpacing = 16.dp,
+                          contentPadding = PaddingValues(16.dp),
+                      ) {
+                        items(displayedMoments) { moment ->
+                          val painter = rememberImagePainter(data = moment.uri)
+                          Image(
+                              painter = painter,
+                              contentDescription = "Moment Image",
+                              contentScale = ContentScale.Crop,
+                              modifier =
+                                  Modifier.clip(RoundedCornerShape(10.dp)).size(200.dp).clickable {
+                                    setSelectedMoment(moment)
+                                    scope.launch { scaffoldState.bottomSheetState.expand() }
+                                  })
+                        }
+                      }
+                    }
               }
             }
       }
 }
 
+// Dialog for updating a moment
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateDialog(
@@ -321,12 +362,15 @@ fun UpdateDialog(
                         modifier = Modifier.fillMaxSize().padding(top = 40.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Top) {
+
+                          // Show the image of moment to be updated
                           Image(
                               painter = rememberImagePainter(data = image),
                               contentDescription = null,
                               modifier = Modifier.size(280.dp).clip(RoundedCornerShape(16.dp)),
                               contentScale = ContentScale.Crop)
                           Spacer(modifier = Modifier.height(15.dp))
+
                           // Input for title
                           OutlinedTextField(
                               shape = RoundedCornerShape(15.dp),

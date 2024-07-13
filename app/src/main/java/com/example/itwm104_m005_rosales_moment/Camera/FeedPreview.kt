@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun FeedPreview() {
   val viewModel = viewModel<MainViewModel>()
-  val bitmaps by viewModel.bitmaps.collectAsState()
+  val bitmaps by viewModel.bitmaps.collectAsState() // List of bitmaps
   val context = LocalContext.current
   val controller = remember {
     LifecycleCameraController(context).apply { setEnabledUseCases(CameraController.IMAGE_CAPTURE) }
@@ -52,6 +52,8 @@ fun FeedPreview() {
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center) {
+
+        // Camera preview or off
         if (cameraOn.value) {
           // Camera preview
           Surface(
@@ -63,16 +65,16 @@ fun FeedPreview() {
           Surface(
               modifier = Modifier.width(400.dp).height(400.dp).clip(RoundedCornerShape(20.dp)),
               color = Color.Black) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxSize()) {
-                Image(
-                    painter = painterResource(id = R.drawable.cameraoff),
-                    contentDescription = "Camera off",
-                    modifier = Modifier.size(45.dp))
-            }
-          }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxSize()) {
+                      Image(
+                          painter = painterResource(id = R.drawable.cameraoff),
+                          contentDescription = "Camera off",
+                          modifier = Modifier.size(45.dp))
+                    }
+              }
         }
 
         // Camera toggle on or off
@@ -111,6 +113,7 @@ fun FeedPreview() {
           IconButton(
               onClick = {
                 coroutineScope.launch {
+                    // Call the captureMoment function and pass the onCaptureMoment function to add the bitmap to the list
                   captureMoment(
                       context, controller = controller, onPhotoTaken = viewModel::onCaptureMoment)
                 }
@@ -123,7 +126,9 @@ fun FeedPreview() {
                     modifier = Modifier.size(95.dp))
               }
 
+          // Dialog for capturing a moment
           if (showDialog.value && bitmaps.isNotEmpty()) {
+              //Show the recently captured image in the dialog
             CaptureDialog(
                 bitmap = bitmaps.last(), onDismissRequest = { showDialog.value = false }) {
                     title,
@@ -134,13 +139,12 @@ fun FeedPreview() {
 
                   // Save moment to database
                   if (uri != null) {
-                    viewModel.onSaveMoment(
-                        localUri = uri, title = title, description = description)
+                    viewModel.onSaveMoment(localUri = uri, title = title, description = description)
                   }
                 }
           }
 
-          // Flash
+          // Flash (Not implemented yet)
           IconButton(onClick = {}, modifier = Modifier.width(100.dp).height(100.dp)) {
             Image(
                 painter = painterResource(id = R.drawable.cameraflash),

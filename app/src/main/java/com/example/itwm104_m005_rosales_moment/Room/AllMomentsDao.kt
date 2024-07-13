@@ -12,12 +12,16 @@ interface AllMomentsDao {
 
   @Query("Delete FROM allmomentsentity where id = :id") suspend fun deleteAllMoments(id: kotlin.String)
 
-  @Query("SELECT * FROM allmomentsentity ORDER BY id DESC")
-  fun getAllMoments(): Flow<List<AllMomentsEntity>>
+  @Query("SELECT * FROM allmomentsentity WHERE userId = :userId ORDER BY id DESC")
+  fun getAllMoments(userId: String): Flow<List<AllMomentsEntity>>
 
   @Query("SELECT * FROM allmomentsentity WHERE id = :id")
   suspend fun getMomentById(id: kotlin.String): AllMomentsEntity
 
-  @Query("SELECT * FROM allmomentsentity WHERE needsSync = :needsSync")
-  suspend fun getMomentNeedsSync(needsSync: Boolean): List<AllMomentsEntity>
+  @Query("SELECT * FROM allmomentsentity WHERE needsSync = :needsSync AND userId = :userId")
+  suspend fun getMomentNeedsSync(needsSync: Boolean, userId: String): List<AllMomentsEntity>
+
+  @Query("SELECT * FROM allmomentsentity WHERE markForDeletion = :markedForDeletion")
+  suspend fun getMomentMarkedForDeletion(markedForDeletion: Boolean): List<AllMomentsEntity>
+
 }

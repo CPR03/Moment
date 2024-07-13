@@ -1,8 +1,10 @@
 package com.example.itwm104_m005_rosales_moment
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,16 +28,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberImagePainter
+import com.example.itwm104_m005_rosales_moment.Model.AuthModel
 import com.example.itwm104_m005_rosales_moment.Model.MainViewModel
 import com.example.itwm104_m005_rosales_moment.Model.MainViewModelFactory
 
 @Composable
-fun Splash(navigateToMainScreen: () -> Unit) {
+fun Splash(navigateTo: () -> Unit, navController: NavController) {
   val context = LocalContext.current
   val viewModel: MainViewModel = viewModel(factory = MainViewModelFactory(context))
   val firebaseMoments by viewModel.firebaseMoments.collectAsState(initial = emptyList())
   val moments by viewModel.momentsData.collectAsState()
+    val authModel = AuthModel
 
   //LaunchedEffect(key1 = Unit) { viewModel.fetchMoments(context) }
 
@@ -47,18 +53,6 @@ fun Splash(navigateToMainScreen: () -> Unit) {
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-
-          // Display the image, title, and description of the moment
-//          moments.forEach { moment ->
-//            val painter = rememberImagePainter(data = moment.uri)
-//            Image(
-//                painter = painter,
-//                contentDescription = "Moment Image",
-//                contentScale = ContentScale.Crop,
-//                modifier = Modifier.clip(RoundedCornerShape(10.dp)).size(200.dp))
-//            Text(text = moment.title, color = Color.White, fontSize = 30.sp)
-//            Text(text = moment.description, color = Color.White, fontSize = 22.sp)
-//          }
 
           Text(text = "Moment", color = Color.White, fontFamily = poppinsBold, fontSize = 50.sp)
           Text(
@@ -72,16 +66,25 @@ fun Splash(navigateToMainScreen: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom) {
-          // Continue button
+          // Create an Account button
           Button(
               modifier = Modifier.width(200.dp).height(55.dp),
-              onClick = { navigateToMainScreen() },
+              onClick = { navigateTo() },
               colors =
                   ButtonDefaults.buttonColors(
                       containerColor = Color(android.graphics.Color.parseColor("#1B85F3")),
                   )) {
-                Text(text = "Continue")
+                Text(text = "Create an account")
               }
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        Text(
+            text = "Login",
+            modifier = Modifier.clickable { navController.navigate(Routes.LOGIN) },
+            fontSize = 18.sp,
+            color = Color(android.graphics.Color.parseColor("#1B85F3"))
+        )
         }
   }
 }

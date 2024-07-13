@@ -4,7 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [AllMomentsEntity::class], version = 9)
+@Database(entities = [AllMomentsEntity::class], version = 14)
 @TypeConverters(Converters::class)
 abstract class AllMomentsDatabase : RoomDatabase() {
 

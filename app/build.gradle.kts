@@ -98,6 +98,9 @@ dependencies {
     implementation(libs.glide)
     kapt(libs.compiler)
 
+    //Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth.ktx)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
