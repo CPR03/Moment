@@ -30,12 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.itwm104_m005_rosales_moment.Model.MainViewModel
 import com.example.itwm104_m005_rosales_moment.R
 import kotlinx.coroutines.launch
 
-// Preview composable for the CameraX preview
+
 @Composable
 fun FeedPreview() {
   val viewModel = viewModel<MainViewModel>()
@@ -47,6 +48,15 @@ fun FeedPreview() {
   val coroutineScope = rememberCoroutineScope()
   val showDialog = remember { mutableStateOf(false) }
   val cameraOn = remember { mutableStateOf(true) }
+  val lifecycleOwner = LocalLifecycleOwner.current
+  val flashMode = remember { mutableStateOf(false) }
+
+  if (cameraOn.value) {
+    controller.bindToLifecycle(lifecycleOwner)
+    flashMode.value = false
+  } else {
+    controller.unbind()
+  }
 
   // Camera preview composable
   Column(
@@ -94,6 +104,7 @@ fun FeedPreview() {
         // Camera switch button
         Row(modifier = Modifier.padding(30.dp), verticalAlignment = Alignment.CenterVertically) {
           IconButton(
+              enabled = cameraOn.value,
               onClick = {
                 controller.cameraSelector =
                     if (controller.cameraSelector == CameraSelector.DEFAULT_BACK_CAMERA) {
@@ -104,16 +115,22 @@ fun FeedPreview() {
               },
               modifier = Modifier.width(100.dp).height(100.dp)) {
                 Image(
-                    painter = painterResource(id = R.drawable.cameraswitch),
+                    painter =
+                        painterResource(
+                            id =
+                                if (cameraOn.value) R.drawable.cameraswitch
+                                else R.drawable.cameraswitch_disabled),
                     contentDescription = "Switch camera",
                     modifier = Modifier.size(30.dp))
               }
 
           // Capture button
           IconButton(
+              enabled = cameraOn.value,
               onClick = {
                 coroutineScope.launch {
-                    // Call the captureMoment function and pass the onCaptureMoment function to add the bitmap to the list
+                  // Call the captureMoment function and pass the onCaptureMoment function to add
+                  // the bitmap to the list
                   captureMoment(
                       context, controller = controller, onPhotoTaken = viewModel::onCaptureMoment)
                 }
@@ -121,14 +138,18 @@ fun FeedPreview() {
               },
               modifier = Modifier.width(95.dp).height(95.dp)) {
                 Image(
-                    painter = painterResource(id = R.drawable.camera_shutter),
+                    painter =
+                        painterResource(
+                            id =
+                                if (cameraOn.value) R.drawable.camera_shutter
+                                else R.drawable.camerashutter_disabled),
                     contentDescription = "Switch camera",
                     modifier = Modifier.size(95.dp))
               }
 
           // Dialog for capturing a moment
           if (showDialog.value && bitmaps.isNotEmpty()) {
-              //Show the recently captured image in the dialog
+            // Show the recently captured image in the dialog
             CaptureDialog(
                 bitmap = bitmaps.last(), onDismissRequest = { showDialog.value = false }) {
                     title,
@@ -145,12 +166,26 @@ fun FeedPreview() {
           }
 
           // Flash (Not implemented yet)
-          IconButton(onClick = {}, modifier = Modifier.width(100.dp).height(100.dp)) {
-            Image(
-                painter = painterResource(id = R.drawable.cameraflash),
-                contentDescription = "Switch camera",
-                modifier = Modifier.size(35.dp))
-          }
+          IconButton(
+              enabled = cameraOn.value,
+              onClick = {
+                flashMode.value = !flashMode.value
+                if (controller.cameraInfo?.hasFlashUnit() == true) {
+                  controller.cameraControl?.enableTorch(flashMode.value)
+                }
+              },
+              modifier = Modifier.width(100.dp).height(100.dp)) {
+                val flashIcon =
+                    if (cameraOn.value) {
+                      if (flashMode.value) R.drawable.cameraflash else R.drawable.cameraflash_off
+                    } else {
+                      R.drawable.flash_disabled
+                    }
+                Image(
+                    painter = painterResource(id = flashIcon),
+                    contentDescription = "Toggle flash",
+                    modifier = Modifier.size(35.dp))
+              }
         } // End of Row
       }
 }

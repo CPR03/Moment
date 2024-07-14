@@ -43,6 +43,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import com.example.itwm104_m005_rosales_moment.Camera.FeedPreview
 import com.example.itwm104_m005_rosales_moment.Camera.PhotoSheetPreview
 import com.example.itwm104_m005_rosales_moment.Model.AuthModel
@@ -88,15 +89,19 @@ class MainActivity : ComponentActivity() {
 fun MainScreen(context: Context, navController: NavController) {
   val scaffoldState = rememberBottomSheetScaffoldState()
   val scope = rememberCoroutineScope()
+  val authViewModel: AuthModel = AuthModel
+  val userPhotoUrl by authViewModel.userPhotoUrl.collectAsState()
+  val painter = rememberAsyncImagePainter(model = userPhotoUrl)
 
   BottomSheetScaffold(
       sheetContainerColor = Color(android.graphics.Color.parseColor("#16181B")),
       scaffoldState = scaffoldState,
       sheetPeekHeight = 0.dp,
+      sheetDragHandle = null,
       sheetContent = {
         Surface(color = Color.Transparent) {
           Column(
-              modifier = Modifier.fillMaxSize().padding(bottom = 40.dp),
+              modifier = Modifier.fillMaxSize().padding(bottom = 40.dp, top = 70.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.Top) {
                 Spacer(modifier = Modifier.height(20.dp))
@@ -104,7 +109,7 @@ fun MainScreen(context: Context, navController: NavController) {
                     text = "History",
                     color = Color.White,
                     fontFamily = poppinsBold,
-                    fontSize = 25.sp)
+                    fontSize = 35.sp)
                 Spacer(modifier = Modifier.height(20.dp))
                 PhotoSheetPreview()
               }
@@ -119,27 +124,29 @@ fun MainScreen(context: Context, navController: NavController) {
                   horizontalAlignment = Alignment.CenterHorizontally,
                   verticalArrangement = Arrangement.Top) {
 
-                  //Header
+                    // Header
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(start = 30.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                          Text(
-                              text = "Moment",
-                              color = Color.White,
-                              fontFamily = poppinsBold,
-                              fontSize = 30.sp)
+                        Image(
+                            painter = painterResource(id = R.drawable.moment_transparent),
+                            contentDescription = "Logo",
+                            Modifier.size(50.dp))
                           IconButton(
                               onClick = { navController.navigate(Routes.PROFILE) },
                               modifier = Modifier.width(100.dp)) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.account_circle),
+                                    painter =
+                                        if (userPhotoUrl.isNullOrEmpty())
+                                            painterResource(id = R.drawable.account_circle)
+                                        else painterResource(id = R.drawable.account_circle),
                                     contentDescription = "History",
                                     modifier = Modifier.size(37.dp))
                               }
                         }
 
-                  // Content
+                    // Content
                     Spacer(modifier = Modifier.height(45.dp))
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.rememberAsyncImagePainter
 import coil.compose.rememberImagePainter
 import com.example.itwm104_m005_rosales_moment.Model.MainViewModel
 import com.example.itwm104_m005_rosales_moment.Model.MainViewModelFactory
@@ -102,10 +103,11 @@ fun PhotoSheetPreview() {
       sheetContainerColor = Color(android.graphics.Color.parseColor("#16181B")),
       scaffoldState = scaffoldState,
       sheetPeekHeight = 0.dp,
+      sheetDragHandle = null,
       sheetContent = {
         Surface(color = Color.Transparent) {
           Column(
-              modifier = Modifier.fillMaxSize().padding(bottom = 40.dp),
+              modifier = Modifier.fillMaxSize().padding(bottom = 40.dp, top = 20.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.Top) {
                 Spacer(modifier = Modifier.height(20.dp))
@@ -142,13 +144,13 @@ fun PhotoSheetPreview() {
                   Spacer(modifier = Modifier.height(20.dp))
 
                   // Image URI
-                  Text(
-                      text = "URI: ${selectedMoment.uri}",
-                      color = Color.White,
-                      fontFamily = poppins,
-                      fontSize = 14.sp,
-                      textAlign = TextAlign.Center)
-                  Spacer(modifier = Modifier.height(20.dp))
+//                  Text(
+//                      text = "URI: ${selectedMoment.uri}",
+//                      color = Color.White,
+//                      fontFamily = poppins,
+//                      fontSize = 14.sp,
+//                      textAlign = TextAlign.Center)
+//                  Spacer(modifier = Modifier.height(20.dp))
 
                   // Image Description
                   Text(
@@ -283,11 +285,7 @@ fun PhotoSheetPreview() {
                       Surface(
                           shape = RoundedCornerShape(40.dp),
                           color = Color(android.graphics.Color.parseColor("#202326")),
-                          modifier =
-                              Modifier
-                                  .padding(16.dp)
-                                  .width(310.dp)
-                                  .height(50.dp)) {
+                          modifier = Modifier.padding(16.dp).width(310.dp).height(50.dp)) {
                             Slider(
                                 value = sliderPosition.value,
                                 onValueChange = { newValue -> sliderPosition.value = newValue },
@@ -302,6 +300,12 @@ fun PhotoSheetPreview() {
                                         inactiveTrackColor = Color.White))
                           }
 
+                      Text(
+                          text = "Showing ${displayedMoments.size} of ${moments.size} moments",
+                          color = Color.White,
+                          fontFamily = poppins,
+                          fontSize = 12.sp)
+
                       LazyVerticalStaggeredGrid(
                           columns = StaggeredGridCells.Fixed(2),
                           horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -309,7 +313,7 @@ fun PhotoSheetPreview() {
                           contentPadding = PaddingValues(16.dp),
                       ) {
                         items(displayedMoments) { moment ->
-                          val painter = rememberImagePainter(data = moment.uri)
+                          val painter = rememberAsyncImagePainter(model = moment.uri)
                           Image(
                               painter = painter,
                               contentDescription = "Moment Image",

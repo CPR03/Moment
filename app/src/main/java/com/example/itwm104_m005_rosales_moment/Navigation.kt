@@ -1,5 +1,7 @@
 package com.example.itwm104_m005_rosales_moment
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -23,35 +25,62 @@ fun Navigation() {
   LaunchedEffect(key1 = Unit) {
     AuthModel.initializeUserInfo()
     if (AuthModel.isLoggedIn()) {
-      navController.navigate(Routes.WELCOME) {
-        popUpTo(Routes.SPLASH) { inclusive = true }
-      }
+      navController.navigate(Routes.WELCOME) { popUpTo(Routes.SPLASH) { inclusive = true } }
     }
   }
 
   NavHost(navController = navController, startDestination = Routes.SPLASH) {
 
     // Splash screen
-    composable(route = Routes.SPLASH) {
-      Splash(navigateTo = { navController.navigate(Routes.SIGNUP) }, navController = navController)
-    }
+    composable(
+        route = Routes.SPLASH,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        }) {
+          Splash(
+              navigateTo = { navController.navigate(Routes.SIGNUP) }, navController = navController)
+        }
 
     // Sign up email screen
-    composable(route = Routes.SIGNUP) {
-      SignUpEmail(navigateTo = { email -> navController.navigate("signUpPassword/$email") })
-    }
+    composable(
+        route = Routes.SIGNUP,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
+        }) {
+          SignUpEmail(navigateTo = { email -> navController.navigate("signUpPassword/$email") })
+        }
 
     // Sign up password screen
     composable(
         route = Routes.SIGNUPPASSWORD,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
+        },
         arguments = listOf(navArgument("email") { type = NavType.StringType })) { backStackEntry ->
           val email = backStackEntry.arguments?.getString("email") ?: ""
           SignUpPassword(email = email, navigateTo = { navController.navigate(Routes.LOGIN) })
         }
 
     // Login screen
-    composable(route = Routes.LOGIN) { LoginEmail(navigateTo = { navController.navigate(Routes.WELCOME) })
-    }
+    composable(
+        route = Routes.LOGIN,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        }) {
+          LoginEmail(navigateTo = { navController.navigate(Routes.WELCOME) })
+        }
 
     composable(
         route = Routes.LOGINPASSWORD,
@@ -61,17 +90,37 @@ fun Navigation() {
         }
 
     // Welcome screen
-    composable(route = Routes.WELCOME) {
-      Welcome(navigateTo = { navController.navigate(Routes.MAIN) })
-    }
+    composable(
+        route = Routes.WELCOME,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        }) {
+          Welcome(navigateTo = { navController.navigate(Routes.MAIN) })
+        }
 
     // Profile screen
-    composable(route = Routes.PROFILE) {
-      Profile(navigateTo = { navController.navigate(Routes.SPLASH) }, navController)
-    }
+    composable(
+        route = Routes.PROFILE,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
+        }) {
+          Profile(navigateTo = { navController.navigate(Routes.SPLASH) }, navController)
+        }
 
     // Main screen
-    composable(route = Routes.MAIN) { MainScreen(context, navController) }
+    composable(
+        route = Routes.MAIN,
+        enterTransition = {
+          slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
+        },
+        exitTransition = {
+          slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
+        }) {
+          MainScreen(context, navController)
+        }
   }
 }
 

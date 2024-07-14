@@ -13,7 +13,20 @@
           "package_name": "com.example.itwm104_m005_rosales_moment"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "175939134360-3mfudk0meb2gt58dl7iroilc7d22dhnh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.itwm104_m005_rosales_moment",
+            "certificate_hash": "434bba3c3d67b224c1bf10578a8b985b23647f02"
+          }
+        },
+        {
+          "client_id": "175939134360-5g2s4b2dgak34khfmn9jpd0311vlac49.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC0sSKcEUXEg9PlpiHFK38YIhSfoYwxltY"
@@ -21,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "175939134360-5g2s4b2dgak34khfmn9jpd0311vlac49.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

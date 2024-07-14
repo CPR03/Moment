@@ -71,7 +71,6 @@ class MainViewModel(private val context: Context) : ViewModel() {
       val uriToUseForFirebase =
           existingMoment?.uri?.takeIf { it.isNotEmpty() } ?: localUri.toString()
 
-      val currentUserId = userId.value // Access the current value of userId StateFlow
       if (userIdString != null) { // Ensure the userId is not null
         val moment =
             AllMomentsEntity(
@@ -116,7 +115,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
   fun synchronizeWithFirebase(): Deferred<Boolean> =
       viewModelScope.async {
         var syncSuccessful = true
-        val currentUserId = userId.value
+
         val momentsToSync = userIdString?.let { allMomentsDao.getMomentNeedsSync(true, it) }
 
         // Synchronize each moment with Firebase that needs synchronization
@@ -313,7 +312,6 @@ class MainViewModel(private val context: Context) : ViewModel() {
 
   // function is used to fetch moment data from Firebase
   private fun fetchMomentsFromFirebase() {
-    val currentUserId = userId.value ?: return // Get current user's ID
     val userMomentsRef = FirebaseDatabase.getInstance().getReference("users/$userIdString/moments")
 
     userMomentsRef.addValueEventListener(
@@ -346,7 +344,6 @@ class MainViewModel(private val context: Context) : ViewModel() {
 
   // function is used to fetch moment data from ROOM
   private fun fetchMomentsFromRoom() {
-    val currentUserId = userId.value ?: return // Get current user's ID
     viewModelScope.launch {
       if (userIdString != null) {
         allMomentsDao.getAllMoments(userIdString).collect { moments -> momentsData.value = moments }

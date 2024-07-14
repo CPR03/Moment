@@ -107,7 +107,7 @@ fun SignUpPassword(email: String, navigateTo: () -> Unit) {
                 if (showEmptyError) {
                   Text("Password is required", color = Color.Red)
                 } else {
-                  Text("Password", color = Color.White)
+                  //Text("Password", color = Color.White)
                 }
               },
               colors =
