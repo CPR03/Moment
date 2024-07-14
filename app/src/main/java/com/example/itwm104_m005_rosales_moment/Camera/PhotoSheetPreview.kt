@@ -144,13 +144,13 @@ fun PhotoSheetPreview() {
                   Spacer(modifier = Modifier.height(20.dp))
 
                   // Image URI
-//                  Text(
-//                      text = "URI: ${selectedMoment.uri}",
-//                      color = Color.White,
-//                      fontFamily = poppins,
-//                      fontSize = 14.sp,
-//                      textAlign = TextAlign.Center)
-//                  Spacer(modifier = Modifier.height(20.dp))
+                  Text(
+                      text = "URI: ${selectedMoment.uri}",
+                      color = Color.White,
+                      fontFamily = poppins,
+                      fontSize = 14.sp,
+                      textAlign = TextAlign.Center)
+                  Spacer(modifier = Modifier.height(20.dp))
 
                   // Image Description
                   Text(

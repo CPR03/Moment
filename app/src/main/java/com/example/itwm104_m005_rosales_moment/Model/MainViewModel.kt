@@ -3,6 +3,7 @@ package com.example.itwm104_m005_rosales_moment.Model
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -11,6 +12,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.itwm104_m005_rosales_moment.Camera.saveImage
 import com.example.itwm104_m005_rosales_moment.Model.AuthModel.userEmail
 import com.example.itwm104_m005_rosales_moment.Model.AuthModel.userId
 import com.example.itwm104_m005_rosales_moment.Room.AllMomentsEntity
@@ -29,6 +31,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -111,6 +115,62 @@ class MainViewModel(private val context: Context) : ViewModel() {
     }
   }
 
+  private var isSyncInProgress = false
+  private suspend fun syncDataFromFirebaseIfNeeded() {
+    if (isSyncInProgress) return
+    isSyncInProgress = true
+    viewModelScope.launch(Dispatchers.IO) {
+      try {
+        val userMomentsRef =
+            FirebaseDatabase.getInstance().getReference("users/$userIdString/moments")
+        val snapshot = userMomentsRef.get().await()
+        val firebaseMoments =
+            snapshot.children.mapNotNull { it.getValue(AllMomentsEntity::class.java) }
+
+        val localMomentsList =
+            userIdString?.let { userId -> allMomentsDao.getAllMoments(userId).first() }
+                ?: emptyList()
+
+        val missingMoments =
+            firebaseMoments.filter { firebaseMoment ->
+              localMomentsList.none { localMoment -> localMoment.id == firebaseMoment.id }
+            }
+
+        // Use a Set to automatically handle uniqueness
+        val processedUris = mutableSetOf<String>()
+
+        missingMoments.forEach { moment ->
+          if (moment.uri !in processedUris) {
+            val imageUri = Uri.parse(moment.uri)
+            val bitmap = downloadImage(imageUri)
+
+            val newUri = bitmap?.let { saveImage(context, it, moment.title) }
+
+            val updatedMoment = moment.copy(uri = newUri.toString())
+            allMomentsDao.upsertAllMoments(updatedMoment)
+
+            // Safely add the URI to the set of processed URIs
+            synchronized(processedUris) { processedUris.add(moment.uri) }
+          }
+        }
+      } finally {
+        isSyncInProgress = false
+      }
+    }
+  }
+
+  private suspend fun downloadImage(imageUri: Uri): Bitmap? {
+    return try {
+      val storageReference = FirebaseStorage.getInstance().getReferenceFromUrl(imageUri.toString())
+      val maxDownloadSize = 25L * 1024 * 1024 // 25 MB maximum download size
+      val bytes = storageReference.getBytes(maxDownloadSize).await()
+      BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    } catch (e: Exception) {
+      e.printStackTrace()
+      null
+    }
+  }
+
   // function is used to synchronize the moment data from ROOM with Firebase
   fun synchronizeWithFirebase(): Deferred<Boolean> =
       viewModelScope.async {
@@ -186,6 +246,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
             fetchMoments(isOnline(context))
           }
         }
+        syncDataFromFirebaseIfNeeded()
         syncSuccessful
       }
 
@@ -261,7 +322,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
             deletionSuccessful = false
           }
         }
-
+        syncDataFromFirebaseIfNeeded()
         deletionSuccessful
       }
 
@@ -320,6 +381,7 @@ class MainViewModel(private val context: Context) : ViewModel() {
             val moments = snapshot.children.mapNotNull { it.getValue(AllMomentsEntity::class.java) }
             _firebaseMoments.value = moments
             momentsData.value = moments
+            viewModelScope.launch { syncDataFromFirebaseIfNeeded() }
           }
 
           override fun onCancelled(error: DatabaseError) {
